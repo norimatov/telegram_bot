@@ -1,0 +1,113 @@
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ExcelService = void 0;
+const common_1 = require("@nestjs/common");
+const ExcelJS = __importStar(require("exceljs"));
+let ExcelService = class ExcelService {
+    async exportToExcel(data, type) {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet(type);
+        if (data.length === 0) {
+            worksheet.addRow(['No data']);
+        }
+        else {
+            const headers = Object.keys(data[0]);
+            worksheet.columns = headers.map(header => ({
+                header: this.formatHeader(header),
+                key: header,
+                width: 20
+            }));
+            data.forEach(item => {
+                worksheet.addRow(item);
+            });
+            worksheet.getRow(1).font = { bold: true };
+            worksheet.getRow(1).fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FFE0E0E0' }
+            };
+        }
+        const buffer = await workbook.xlsx.writeBuffer();
+        return buffer;
+    }
+    formatHeader(header) {
+        return header
+            .split(/(?=[A-Z])/)
+            .join(' ')
+            .replace(/^\w/, c => c.toUpperCase());
+    }
+    async exportUserRating(users) {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('User Rating');
+        worksheet.columns = [
+            { header: 'Reyting', key: 'rank', width: 10 },
+            { header: 'Ism', key: 'name', width: 30 },
+            { header: 'Rol', key: 'role', width: 15 },
+            { header: 'Avtomobillar', key: 'carsAdded', width: 15 },
+            { header: 'Leadlar', key: 'leadsClosed', width: 15 },
+            { header: 'Daromad', key: 'totalEarned', width: 20 }
+        ];
+        users.forEach(user => {
+            worksheet.addRow({
+                rank: user.rank,
+                name: user.name,
+                role: user.role,
+                carsAdded: user.carsAdded,
+                leadsClosed: user.leadsClosed,
+                totalEarned: `${user.totalEarned.toLocaleString()} so'm`
+            });
+        });
+        worksheet.getRow(1).font = { bold: true };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFE0E0E0' }
+        };
+        const buffer = await workbook.xlsx.writeBuffer();
+        return buffer;
+    }
+};
+exports.ExcelService = ExcelService;
+exports.ExcelService = ExcelService = __decorate([
+    (0, common_1.Injectable)()
+], ExcelService);
+//# sourceMappingURL=excel.service.js.map
